@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum algorithm map</title>
+<meta name="claude:search" content="An interactive map of the known quantum algorithms. Eleven white regions on a deep teal sea hold named algorithms such as Shor, Grover, HHL, QAOA and VQE as coloured markers, and arXiv papers as small grey dots. People zoom, search by name, filter by speedup, machine and year, and open a card with a plain description and the source paper. It also answers how many quantum algorithms exist. Other names: quantum algorithm zoo, atlas, landscape, catalogue, taxonomy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#0e5263,#07202a);--shoal:light-dark(#ffffff,#8fd0de);--on-sea:#ffffff;--on-sea-2:light-dark(#c9e2e8,#a9c4cb);--sea-line:light-dark(#3c7685,#23434d);
+--land:light-dark(#ffffff,#1a1e20);--ink:light-dark(#14201f,#eef1f1);--ink-2:light-dark(#53605f,#a3adae);--line:light-dark(#d5dcdc,#363d40);--border:light-dark(#b9c3c4,#454e51);--dot:light-dark(#6d7a7d,#8b979a);
+--wash:light-dark(#eef4f5,#23292b);--link:light-dark(#0b5d72,#7fcadb);
+--x:light-dark(#257de0,#338ced);--p:light-dark(#00b894,#00a888);--h:light-dark(#f47230,#e76624);--n:light-dark(#75807f,#939d9e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,dt,ul,ol,figure{margin:0;padding:0}
+h1{font-size:clamp(32px,5.6vw,46px);line-height:1.05;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.12;font-weight:600;text-wrap:balance;max-width:26ch}
+h3{font-size:18px;line-height:1.3;font-weight:600}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--x);outline-offset:2px}
+.sea :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.sea{background:var(--sea);color:var(--on-sea)}
+#atlas{display:grid;grid-template:"head" auto "map" auto "key" auto / minmax(0,1fr)}
+#head{grid-area:head;padding:28px 20px 20px;display:grid;gap:18px;align-content:start}
+#head>p{color:var(--on-sea-2);max-width:66ch}
+.count{display:grid;gap:10px}
+.count div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:baseline}
+.count dt{font-size:34px;line-height:1;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.count dd{color:var(--on-sea-2);line-height:1.35}
+.ask{display:grid;gap:10px;justify-items:start}
+#fresh{min-height:44px;padding:0 16px;border:1px solid var(--on-sea-2);border-radius:22px;background:none;color:#fff}
+#fresh:hover{border-color:#fff}#fresh[aria-pressed=true]{background:#fff;color:#0e3f4d;border-color:#fff}
+.find{position:relative;width:100%}
+.find input{width:100%;height:48px;padding:0 16px;border:1px solid light-dark(transparent,#3d5059);border-radius:6px;background:var(--land);color:var(--ink);font-size:17px}
+.find input::placeholder{color:var(--ink-2);opacity:1}
+#hits{position:absolute;z-index:5;inset:52px 0 auto;max-height:min(420px,60vh);overflow:auto;list-style:none;background:var(--land);color:var(--ink);border-radius:6px;box-shadow:0 12px 32px rgb(0 0 0/.35)}
+#hits li{padding:9px 16px;min-height:44px;cursor:pointer;line-height:1.3}
+#hits li small{display:block;color:var(--ink-2);font-size:14px}
+#hits li[aria-selected=true]{background:var(--wash)}
+#hits .none{cursor:default;color:var(--ink-2)}
+
+#stage{grid-area:map;position:relative;height:clamp(400px,calc(78vw + 66px),82vh);overflow:hidden}
+#map{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#map.zoomed{touch-action:none}
+#map.drag{cursor:grabbing}#map.over{cursor:pointer}
+.zoom{position:absolute;right:12px;bottom:10px;display:grid;grid-auto-flow:column;gap:1px;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgb(0 0 0/.3)}
+.zoom{border:1px solid light-dark(transparent,#3d5059);background:var(--line)}
+.zoom button{width:44px;height:44px;border:0;background:var(--land);color:var(--ink);display:grid;place-items:center}
+.zoom button:hover{background:var(--wash)}
+#here{position:absolute;left:8px;top:8px;max-width:calc(100% - 76px);padding:6px 11px;border-radius:5px;background:var(--sea);font-weight:600;font-size:15px;line-height:1.3;pointer-events:none}
+#here:empty{display:none}
+#note{position:absolute;left:8px;bottom:14px;max-width:calc(100% - 164px);padding:6px 11px;border-radius:5px;background:var(--sea);font-size:14px;line-height:1.3;color:var(--on-sea-2);pointer-events:none}
+#tip{position:absolute;z-index:3;left:0;top:0;max-width:270px;padding:7px 11px;border-radius:5px;background:var(--ink);color:var(--land);font-size:14px;line-height:1.3;pointer-events:none}
+#stage.open{height:clamp(520px,74vh,680px)}
+#card{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;max-height:58%;overflow:auto;padding:16px 18px 18px;border-radius:8px;background:var(--land);color:var(--ink);box-shadow:0 10px 34px rgb(0 0 0/.4)}
+#card :focus-visible{outline-color:var(--x)}
+#card h2{font-size:22px;line-height:1.2;padding-right:44px;max-width:none}
+#card .close{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+#card p{margin-top:8px}
+#card .facts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:var(--ink-2);font-size:15px}
+#card .facts span{display:inline-flex;gap:7px;align-items:center}
+#card .warn{padding:9px 12px;border-radius:5px;background:var(--wash)}
+#card .src{font-size:15px;color:var(--ink-2)}
+#card .near{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{min-height:44px;padding:6px 13px;border:1px solid var(--line);border-radius:22px;background:none;text-align:left;line-height:1.2}
+.pill:hover{background:var(--wash)}
+
+#key{grid-area:key;margin:16px 12px 24px;padding:18px 18px 16px;border-radius:8px;background:var(--land);color:var(--ink);display:grid;gap:16px}
+#key :focus-visible{outline-color:var(--x)}
+#key fieldset{border:0;margin:0;padding:0}
+#key legend,.lab{padding:0;font-weight:600}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 18px;margin-top:4px}
+.classes button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;align-items:center;width:100%;min-height:48px;padding:4px 0;border:0;background:none;text-align:left;line-height:1.25}
+.classes button small{grid-column:2/4;color:var(--ink-2);font-size:14px}
+.classes button b{font-weight:500}
+.classes button i{font-style:normal;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.classes button[aria-pressed=false]{opacity:.42}
+.hint{color:var(--ink-2);font-size:14px;line-height:1.3}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.check{display:inline-flex;gap:9px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--link)}
+select{height:44px;max-width:100%;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:var(--land)}
+.plain{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:var(--land)}
+.plain:hover:not(:disabled),.plain[aria-pressed=true]{background:var(--wash)}.plain[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}.plain:disabled{opacity:.45;cursor:default}
+.years{position:relative;height:74px;margin-top:4px}
+.years svg{position:absolute;inset:0 0 26px;width:100%;height:48px}
+.years input{position:absolute;z-index:1;inset:auto 0 4px;width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;pointer-events:none}
+.years input::-webkit-slider-runnable-track{height:2px;background:none}
+.years input::-moz-range-track{height:2px;background:none}
+.years input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:-11px;border:2px solid var(--land);border-radius:50%;background:var(--link);cursor:ew-resize}
+.years input::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border:2px solid var(--land);border-radius:50%;background:var(--link);cursor:ew-resize}
+.years::after{content:"";position:absolute;left:0;right:0;bottom:25px;height:2px;background:var(--border)}
+#shown{font-variant-numeric:tabular-nums}
+
+section.wide{padding:clamp(40px,7vw,76px) 20px}
+.in{max-width:1240px;margin:0 auto}
+.lead{margin-top:12px;max-width:68ch;color:var(--ink-2)}
+.two{display:grid;gap:56px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:3px}
+#fields{margin-top:14px;list-style:none}
+#fields li{display:grid;grid-template:"name count" auto "bar bar" auto / minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:4px 0}
+#fields button{min-height:44px;padding:0;border:0;background:none;text-align:left;font-weight:500;text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:4px}
+#fields button:hover{text-decoration-color:currentColor}
+#fields small{grid-area:count;font-size:14px;line-height:1.25;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+#fields small span+span::before{content:", "}
+.bar{grid-area:bar;display:flex;gap:2px;height:24px}
+.bar span{border-radius:3px;font-size:13px;line-height:24px;padding-left:6px;overflow:hidden;white-space:nowrap;color:#0d1413;font-weight:600}
+#list{padding-top:0}
+#growth{display:block;width:100%;height:300px;margin-top:18px;font-size:13px}
+#growth text{fill:var(--ink-2)}#growth .big{fill:var(--ink);font-weight:600;font-size:14px}
+
+.tools{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;align-items:end}
+.tools label{display:grid;gap:4px;font-size:15px;color:var(--ink-2)}
+.tools input[type=search]{height:44px;width:min(320px,100%);padding:0 12px;border:1px solid var(--border);border-radius:6px;background:var(--land);color:var(--ink);font-size:16px}
+.tools label select{color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.seg button{min-height:42px;padding:0 14px;border:0;background:none}
+.seg button[aria-pressed=true]{background:var(--link);color:var(--land);font-weight:600}
+table{width:100%;margin-top:18px;border-collapse:collapse;line-height:1.35}
+th{height:44px;padding:0 12px 0 0;text-align:left;font-weight:600;border-bottom:2px solid var(--ink);vertical-align:middle}
+th button{white-space:nowrap;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-align:left}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.y{font-variant-numeric:tabular-nums;white-space:nowrap}
+td button{padding:0;border:0;background:none;text-align:left;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+td .m{display:inline-flex;gap:7px;align-items:center}
+td em{display:block;margin-top:3px;font-style:normal;color:var(--ink-2);font-size:15px}
+.pager{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+
+.notes{display:grid;gap:28px 48px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.notes p{margin-top:6px;color:var(--on-sea-2);max-width:62ch}
+.notes a{color:#fff}
+
+@media(max-width:619px){
+#head{padding:22px 16px 14px;gap:14px}
+.count{gap:8px}.count div{grid-template-columns:86px minmax(0,1fr);gap:12px}.count dt{font-size:29px}.count dd{line-height:1.3}
+}
+@media(min-width:620px){
+#fields li{grid-template:"name bar count" auto / 218px minmax(0,1fr) 88px;padding:1px 0}
+#fields small span{display:block}#fields small span+span::before{content:none}
+#stage.open{height:clamp(400px,calc(78vw + 66px),82vh)}
+#card{left:auto;width:372px;max-height:calc(100% - 16px)}
+}
+@media(min-width:1000px){
+h1{font-size:40px}
+#atlas{grid-template:"head map" auto "key map" 1fr / 392px minmax(0,1fr)}
+#head{padding:34px 8px 18px 32px}
+#key{margin:4px 8px 32px 24px;align-self:start}
+#stage,#stage.open{position:sticky;top:0;height:100vh;min-height:620px;max-height:1100px}
+.zoom{right:16px;bottom:auto;top:16px;grid-auto-flow:row}
+#here{left:14px;top:14px}
+#note{left:14px;bottom:12px;max-width:none}
+#card{right:16px;bottom:16px;max-height:calc(100% - 190px)}
+.classes{grid-template-columns:1fr}
+.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px}
+.two>div{display:flex;flex-direction:column}
+#growth{flex:1;height:0;min-height:430px}
+}
+@media(max-width:700px){
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}
+.stack td{display:flow-root;border:0;padding:3px 0}
+.stack td:not(:first-child):not(.w){padding-left:6.4em}
+.stack td:not(:first-child):not(.w)::before{content:attr(data-l);float:left;width:6em;margin-left:-6.4em;color:var(--ink-2)}
+.stack td button{min-height:32px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="atlas" class="sea" aria-label="Map of quantum algorithms">
+  <div id="head">
+    <h1>How many quantum algorithms exist?</h1>
+    <p>Nobody keeps an official count, so the answer depends on what you count.</p>
+    <dl class="count">
+      <div><dt>96</dt><dd>entries in the Quantum Algorithm Zoo, the best-known list</dd></div>
+      <div><dt id="n-named">1,359</dt><dd>named algorithms on this map, each with its source</dd></div>
+      <div><dt>16,500</dt><dd>arXiv papers with a new algorithm or a new version of one, give or take 1,000</dd></div>
+    </dl>
+    <div class="ask">
+    <div class="find">
+      <label class="sr" for="q">Find an algorithm, paper, author or arXiv number</label>
+      <input id="q" type="search" placeholder="Find an algorithm or paper" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list">
+      <ul id="hits" role="listbox" aria-label="Matches" hidden></ul>
+    </div>
+    <button id="fresh" aria-pressed="false">New in 2026: <span id="n-fresh">82</span> named algorithms</button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="map" tabindex="0" role="application" aria-label="Zoomable map. Use the arrow keys to move, plus and minus to zoom, 0 to see everything. The same content is in the table below."></canvas>
+    <p id="here" aria-live="polite"></p>
+    <p id="note" role="status">Loading the map</p>
+    <div class="zoom">
+      <button id="zin" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 2v14M2 9h14"/></svg></button>
+      <button id="zout" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 9h14"/></svg></button>
+      <button id="zfit" aria-label="Show the whole map"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button>
+    </div>
+    <div id="tip" hidden></div>
+    <aside id="card" aria-label="Details" tabindex="-1" hidden></aside>
+  </div>
+
+  <div id="key">
+    <fieldset>
+      <legend>Speedup over ordinary computers</legend>
+      <div class="classes" id="classes"></div>
+    </fieldset>
+    <div>
+      <label class="check"><input type="checkbox" id="dots" checked> <span>Grey dots: <span id="n-dots">18,049</span> candidate papers</span></label>
+      <label class="check"><input type="checkbox" id="sure"> <span>Only the surest papers</span></label>
+      <p class="hint">A fainter dot is less likely to be a new algorithm.</p>
+    </div>
+    <div>
+      <p class="lab" id="yl">Years 1982 to 2026</p>
+      <div class="years">
+        <svg id="spark" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input type="range" id="y0" aria-label="From year"><input type="range" id="y1" aria-label="To year">
+      </div>
+      <div class="row">
+        <button class="plain" id="play">Play the years</button>
+      </div>
+    </div>
+    <label class="row"><span class="lab">Machine</span>
+      <select id="machine">
+        <option value="">Any</option><option value="F">Error-corrected quantum computer</option><option value="N">Near-term quantum device</option><option value="A">Annealer or analog simulator</option><option value="O">Photonic or continuous-variable</option>
+      </select>
+    </label>
+    <div class="row"><span id="shown" role="status"></span><button class="plain" id="reset" hidden>Show everything</button></div>
+  </div>
+</section>
+
+<section class="wide">
+  <div class="in two">
+    <div>
+      <h2>The big speedups cluster in a few regions</h2>
+      <p class="lead">Named algorithms in each region, by the speedup claimed for them. Machine learning and optimization are mostly unproven. Choose a region to go there on the map.</p>
+      <div class="legend"><span><i style="background:var(--x)"></i>Superpolynomial</span><span><i style="background:var(--p)"></i>Polynomial</span><span><i style="background:var(--h)"></i>Unproven</span><span><i style="background:var(--n)"></i>Building blocks, quantum inputs, fallen claims</span></div>
+      <ol id="fields"></ol>
+    </div>
+    <div>
+      <h2>Nearly six in ten papers are from 2023 or later</h2>
+      <p class="lead">Papers per year, each counted by its chance of really putting forward an algorithm. In 2026 that makes about eight a day, not counting those the search misses.</p>
+      <svg id="growth" role="img" aria-label="Bar chart of quantum algorithm papers per year from 1994 to 2026, rising steeply after 2017"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="wide" id="list">
+  <div class="in">
+    <h2>The full list</h2>
+    <p class="lead">Everything on the map as a table. The filters beside the map apply here too.</p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="What to list"><button id="l-named" aria-pressed="true">Named algorithms</button><button id="l-papers" aria-pressed="false">Papers</button></div>
+      <label for="lq">Words in the list<input type="search" id="lq" autocomplete="off"></label>
+      <label for="lf">Region<select id="lf"><option value="">All regions</option></select></label>
+    </div>
+    <table class="stack"><thead id="th"></thead><tbody id="tb"></tbody></table>
+    <div class="pager"><button class="plain" id="prev">Previous</button><button class="plain" id="next">Next</button><span id="page" role="status"></span></div>
+  </div>
+</section>
+
+<section class="wide sea" id="about">
+  <div class="in">
+    <h2>What this counts, and what it can miss</h2>
+    <div class="notes">
+      <div><h3>What counts as an algorithm</h3><p>A procedure that runs at least partly on a quantum computer, annealer, analog simulator or photonic device to do a task. Hybrid methods, attacks on ciphers, circuits for arithmetic and ways to learn about a quantum system are in. Hardware, error-correcting codes, key distribution and classical algorithms are out.</p></div>
+      <div><h3>The named algorithms</h3><p>An AI model compiled them from the Quantum Algorithm Zoo, other lists, surveys and the papers themselves. Separate AI readers compared 1,291 of them with the paper’s abstract, and 113 were corrected. No human expert has reviewed the list. Close variants often share one entry.</p></div>
+      <div><h3>The grey dots</h3><p>Software scored the titles and abstracts of 200,511 arXiv papers: the whole quantum physics section up to 24 December 2026, and papers in other sections that mention quantum algorithms. It learned from 2,585 papers that AI readers had sorted one by one. A paper gets a dot when its chance of putting forward an algorithm is 20% or more. About two in three dots are right. The others are near misses, such as classical or quantum-inspired methods, circuit tools and studies of known algorithms. With “Only the surest papers” on, nine in ten are right.</p></div>
+      <div><h3>What is missing</h3><p>The software misses about one in five of the algorithm papers on arXiv. Work that never reached arXiv is mostly absent, such as journal-only papers, patents and company code. Named algorithms can be missing too: in a check against six outside lists, 142 of 146 names were already here, and three of the other four were then added.</p></div>
+      <div><h3>The estimate of 16,500</h3><p>AI readers sorted a random sample of arXiv papers, and the result was scaled up to the whole archive: 16,531 papers, with a 95% range of 15,600 to 17,500. It counts papers, so several can be about one algorithm.</p></div>
+      <div><h3>What the speedups mean</h3><p>Each class describes what the source claims against the best classical method known. It counts steps, not seconds, and many of these algorithms need far larger machines than exist today. Where a claim later fell, the card says why.</p></div>
+      <div><h3>How the map is drawn</h3><p>A region’s area follows the number of algorithms and papers in it. Neighbours are alike in topic, judged from the wording of their abstracts, but exact distances mean little. Software placed the grey dots. In tests it chose the right region 82% of the time and the right area within it 68% of the time.</p></div>
+      <div><h3>Sources and dates</h3><p>The <a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> by Stephen Jordan, last updated 8 December 2026, and <a href="https://arxiv.org/">arXiv</a>, read on 25 December 2026. Thank you to arXiv for use of its open access interoperability. Dates are those of the first arXiv version, or of an earlier publication where one is known. This page is a snapshot and does not update itself.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
